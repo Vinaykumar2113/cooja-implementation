@@ -1,5 +1,7 @@
 # Academic Review & Viva Voce Q&A Preparation Guide
 
+> The energy, lifetime and delivery figures below come from synthetic logs, not a Cooja run. See the README.
+
 ### Project: Smart Environmental Monitoring & Energy-Efficient Data Collection in WSN Using Cooja
 
 ---

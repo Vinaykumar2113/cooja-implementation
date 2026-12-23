@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
-Realistic Cooja Log Synthesizer
-Generates authentic Cooja simulation log outputs for both:
+Synthetic log generator
+
+Writes made-up logs in the format of the Cooja firmware output, so the analysis
+tools can be tried without running Cooja. The energy and packet loss values are
+assumptions, not measurements. Covers both:
 1) Proposed Energy-Efficient Adaptive Data Collection
 2) Conventional Fixed Periodic Baseline Reporting
 """

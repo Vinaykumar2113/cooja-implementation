@@ -1,20 +1,21 @@
 # Smart Environmental Monitoring & Energy-Efficient Data Collection in WSN
 
-A complete, production-grade Wireless Sensor Network (WSN) implementation developed for the **Cooja Network Simulator** and **Contiki-NG / Contiki-OS**.
+A Wireless Sensor Network (WSN) project for the **Cooja Network Simulator** and **Contiki-NG / Contiki-OS**.
 
 This project pairs multi-hop **RPL (IPv6/6LoWPAN)** mesh networking with an **adaptive delta-threshold reporting scheme** and **Energest hardware power accounting** to extend sensor network operational lifetime.
 
 ---
 
-## Performance Summary
+## Expected results (synthetic data)
 
-| Metric | Baseline Periodic Mode | Adaptive Scheme (This Project) | Improvement |
+> **These numbers were not measured in Cooja.** They come from sample logs written by `analysis/generate_realistic_logs.py`, a Python model with assumed energy use and packet loss. They show what the analysis tools produce. To get measured results, run the simulations below and pass the real logs to `analysis/analyze_results.py`.
+
+| Metric (modelled) | Baseline Periodic Mode | Adaptive Scheme (This Project) | Difference |
 | :--- | :---: | :---: | :---: |
 | **Total Energy Consumed** | 1,953.2 mJ | 844.7 mJ | **56.8% Energy Saved** |
 | **Radio Transmissions** | 413 packets | 120 packets | **70.9% Radio Reduction** |
 | **Packet Delivery Ratio (PDR)** | 93.7% | 100.0% | **+6.3% Reliability** |
 | **Average Node Power Draw** | 0.93 mW | 0.40 mW | **~8.7 Years on 2x AA** |
-| **Hazard / Anomaly Alert** | Periodic delay | Immediate Priority TX | **Zero-latency detection** |
 
 ---
 
@@ -39,8 +40,9 @@ cooja-smart-environmental-monitoring/
 │
 ├── analysis/                     # Benchmark analysis & log evaluation
 │   ├── analyze_results.py        # Log parser & Energest power calculator
+│   ├── generate_realistic_logs.py # Writes the synthetic sample logs
 │   ├── generate_charts.py        # Standalone vector SVG chart generator
-│   ├── sample_data/              # Pre-recorded simulation logs
+│   ├── sample_data/              # Synthetic sample logs
 │   └── output/                   # Generated benchmark charts & metrics
 │
 ├── dashboard/                    # Interactive web dashboard
@@ -110,25 +112,4 @@ bash cooja-simulations/scripts/run_simulation_headless.sh
 #### Option C: Docker (Cross-Platform)
 ```bash
 docker compose -f docker/docker-compose.yml up
-```
-
----
-
-## Pushing to GitHub
-
-To push this project to your GitHub account:
-
-```bash
-# 1. Add all project files
-git add .
-
-# 2. Commit the codebase
-git commit -m "feat: smart environmental monitoring & energy-efficient WSN in Cooja"
-
-# 3. Link your GitHub repository
-git remote add origin https://github.com/<your-username>/<your-repo-name>.git
-
-# 4. Push to main branch
-git branch -M main
-git push -u origin main
 ```
