@@ -13,7 +13,9 @@ case $mode in
   *) echo "Mode must be adaptive or periodic" >&2; exit 1 ;;
 esac
 
+# Start clean, because the mode is compiled in. Cooja only finds firmware that already exists.
 make -C "$here/contiki-ng-app" TARGET=sky distclean >/dev/null
+make -C "$here/contiki-ng-app" -j4 TARGET=sky >/dev/null
 logdir=$(mktemp -d)
 "$CONTIKI/tools/cooja/gradlew" --no-watch-fs -q -p "$CONTIKI/tools/cooja" run \
   --args="--no-gui --contiki=$CONTIKI --logdir=$logdir --random-seed=$seed $here/cooja-simulations/smart_env_monitoring_${nodes}nodes.csc"

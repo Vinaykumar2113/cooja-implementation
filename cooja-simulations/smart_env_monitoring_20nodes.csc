@@ -20,7 +20,7 @@
       <description>sink</description>
       <source>[CONFIG_DIR]/../contiki-ng-app/sink-node.c</source>
       <commands>$(MAKE) -j$(CPUS) sink-node.sky TARGET=sky</commands>
-      <firmware>[CONFIG_DIR]/../contiki-ng-app/sink-node.sky</firmware>
+      <firmware>[CONFIG_DIR]/../contiki-ng-app/build/sky/sink-node.sky</firmware>
       <moteinterface>org.contikios.cooja.interfaces.Position</moteinterface>
       <moteinterface>org.contikios.cooja.interfaces.IPAddress</moteinterface>
       <moteinterface>org.contikios.cooja.interfaces.Mote2MoteRelations</moteinterface>
@@ -37,7 +37,7 @@
       <description>sensor</description>
       <source>[CONFIG_DIR]/../contiki-ng-app/sensor-node.c</source>
       <commands>$(MAKE) -j$(CPUS) sensor-node.sky TARGET=sky</commands>
-      <firmware>[CONFIG_DIR]/../contiki-ng-app/sensor-node.sky</firmware>
+      <firmware>[CONFIG_DIR]/../contiki-ng-app/build/sky/sensor-node.sky</firmware>
       <moteinterface>org.contikios.cooja.interfaces.Position</moteinterface>
       <moteinterface>org.contikios.cooja.interfaces.IPAddress</moteinterface>
       <moteinterface>org.contikios.cooja.interfaces.Mote2MoteRelations</moteinterface>
