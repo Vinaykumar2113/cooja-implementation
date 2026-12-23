@@ -16,6 +16,7 @@ Mean of 5 periodic and 5 adaptive runs, with the lowest and highest in brackets.
 | Measure | Periodic | Adaptive | Change |
 | --- | --- | --- | --- |
 | Reports sent | 4490 (4450 to 4522) | 1045 (1040 to 1052) | -76.7% |
+| Reports delivered (%) | 100.0 (100.0 to 100.0) | 100.0 (100.0 to 100.0) | +0.0 points |
 | Mean hops to the sink | 2.81 (2.42 to 3.11) | 2.78 (2.43 to 3.13) | -1.1% |
 | Radio sending, per node (mJ/min) | 4.29 (3.63 to 4.81) | 1.03 (0.87 to 1.17) | -75.9% |
 | Radio listening, per node (mJ/min) | 3379.5 (3378.7 to 3380.3) | 3382.9 (3382.7 to 3383.0) | +0.1% |
