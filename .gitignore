@@ -1,31 +1,4 @@
-# Compiled Contiki / MSP430 Binaries
+build/
 *.sky
-*.cooja
-*.z1
-*.hex
-*.ihex
-*.a
-*.o
-*.obj
-obj_*
-symbols.c
-symbols.h
-
-# Cooja Temporary & Autosave Files
-.cooja
-cooja.log
-*.tmp
-*.bak
-
-# Python
+logs/
 __pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-
-# Operating System & IDE Files
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/

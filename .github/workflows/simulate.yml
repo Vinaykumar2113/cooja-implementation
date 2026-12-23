@@ -1,0 +1,48 @@
+name: Simulate
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["contiki-ng-app/**", "cooja-simulations/**", "analysis/**", "run_simulation.sh", ".github/workflows/simulate.yml"]
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        nodes: [8, 20]
+        mode: [periodic, adaptive]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: contiki-ng/contiki-ng
+          ref: release/v5.0
+          submodules: recursive
+          path: contiki-ng
+      - name: Run five simulations
+        run: |
+          chmod -R a+rwX .
+          docker run --rm -v "$PWD:/work" -e CONTIKI=/work/contiki-ng contiker/contiki-ng:latest bash -c '
+            git config --global --add safe.directory "*"
+            cd /work && for seed in 1 2 3 4 5; do
+              ./run_simulation.sh ${{ matrix.nodes }} ${{ matrix.mode }} $seed || exit 1
+            done' 2>&1 | tail -n 150
+          ls -la logs && head -n 60 logs/*seed1.log
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.nodes }}-${{ matrix.mode }}
+          path: logs
+
+  analyze:
+    needs: simulate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: logs, merge-multiple: true }
+      - run: python3 analysis/analyze_results.py logs/*.log | tee "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: results, path: results }
