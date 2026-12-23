@@ -46,12 +46,10 @@ def analyze(lines):
         raise ValueError("no reports or energy lines found")
 
     joules = defaultdict(list)
-    samples = 0
     for readings in energy.values():
-        cpu, lpm, deep, tx, listen, _, taken = (b - a for a, b in zip(readings[0], readings[-1]))
+        cpu, lpm, deep, tx, listen, *_ = (b - a for a, b in zip(readings[0], readings[-1]))
         ticks = readings[0][5]
-        samples += taken
-        minutes = (len(readings) - 1)
+        minutes = len(readings) - 1
         for name, value in (("cpu", cpu), ("lpm", lpm + deep), ("tx", tx), ("listen", listen)):
             # mJ per minute, for one node
             joules[name].append(VOLTS * CURRENT[name] * value / ticks / minutes)

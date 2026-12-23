@@ -1,115 +1,80 @@
-# Smart Environmental Monitoring & Energy-Efficient Data Collection in WSN
+# Adaptive reporting in a wireless sensor network
 
-A Wireless Sensor Network (WSN) project for the **Cooja Network Simulator** and **Contiki-NG / Contiki-OS**.
+[![CI](https://github.com/Vinaykumar2113/cooja-implementation/actions/workflows/ci.yml/badge.svg)](https://github.com/Vinaykumar2113/cooja-implementation/actions/workflows/ci.yml)
 
-This project pairs multi-hop **RPL (IPv6/6LoWPAN)** mesh networking with an **adaptive delta-threshold reporting scheme** and **Energest hardware power accounting** to extend sensor network operational lifetime.
+Battery sensors often send readings that have hardly changed. This project tests whether staying silent until something changes saves energy, using Contiki-NG firmware on emulated Tmote Sky sensors in the Cooja network simulator.
 
----
+## What I found
 
-## Expected results (synthetic data)
+- **Adaptive reporting sent about 76% fewer reports** and cut the energy spent on sending by 73% to 76%.
+- **It saved almost no total energy (0.1%).** With this radio setup (CSMA) the radio is always listening, and listening uses over 99% of the energy.
+- **Every report arrived in both modes,** with 10% of packets lost on each radio hop, because lost packets are sent again.
 
-> **These numbers were not measured in Cooja.** They come from sample logs written by `analysis/generate_realistic_logs.py`, a Python model with assumed energy use and packet loss. They show what the analysis tools produce. To get measured results, run the simulations below and pass the real logs to `analysis/analyze_results.py`.
+So sending less is only worth it once the radio can also sleep. That needs a scheduled mode such as TSCH, which was too big for the Tmote Sky's 48 KB of memory together with the rest of the firmware. A sensor with more memory is the next step.
 
-| Metric (modelled) | Baseline Periodic Mode | Adaptive Scheme (This Project) | Difference |
-| :--- | :---: | :---: | :---: |
-| **Total Energy Consumed** | 1,953.2 mJ | 844.7 mJ | **56.8% Energy Saved** |
-| **Radio Transmissions** | 413 packets | 120 packets | **70.9% Radio Reduction** |
-| **Packet Delivery Ratio (PDR)** | 93.7% | 100.0% | **+6.3% Reliability** |
-| **Average Node Power Draw** | 0.93 mW | 0.40 mW | **~8.7 Years on 2x AA** |
+### 8 nodes
 
----
+| Measure | Periodic | Adaptive | Change |
+| --- | --- | --- | --- |
+| Reports sent | 1666 (1666 to 1666) | 399 (395 to 405) | -76.1% |
+| Reports delivered (%) | 100.0 (100.0 to 100.0) | 100.0 (100.0 to 100.0) | +0.0 points |
+| Mean hops to the sink | 1.49 (1.43 to 1.57) | 1.51 (1.46 to 1.59) | +1.9% |
+| Radio sending, per node (mJ/min) | 2.18 (2.05 to 2.33) | 0.60 (0.57 to 0.63) | -72.6% |
+| Radio listening, per node (mJ/min) | 3381.6 (3381.4 to 3381.7) | 3383.3 (3383.3 to 3383.4) | +0.1% |
+| Total energy, per node (mJ/min) | 3397.4 (3397.2 to 3397.7) | 3395.4 (3395.4 to 3395.5) | -0.1% |
 
-## Repository Structure
+Mean of 5 periodic and 5 adaptive runs, with the lowest and highest in brackets.
 
-```
-cooja-smart-environmental-monitoring/
-│
-├── contiki-ng-app/               # Contiki C source firmware
-│   ├── common-header.h           # Shared packet structures & sensor thresholds
-│   ├── project-conf.h            # Network, RPL, and Energest configurations
-│   ├── sink-node.c               # RPL DAG Root (Collector & diagnostics)
-│   ├── sensor-node.c             # Environmental Sensor Mote (Adaptive logic)
-│   └── Makefile                  # Build script for TelosB / Sky motes
-│
-├── cooja-simulations/            # Cooja simulation setups
-│   ├── smart_env_monitoring_8nodes.csc   # 8-node multi-hop topology
-│   ├── smart_env_monitoring_20nodes.csc  # 20-node large-scale field topology
-│   └── scripts/
-│       ├── simulation_script.js          # Automated simulation test runner
-│       └── run_simulation_headless.sh    # Headless batch execution script
-│
-├── analysis/                     # Benchmark analysis & log evaluation
-│   ├── analyze_results.py        # Log parser & Energest power calculator
-│   ├── generate_realistic_logs.py # Writes the synthetic sample logs
-│   ├── generate_charts.py        # Standalone vector SVG chart generator
-│   ├── sample_data/              # Synthetic sample logs
-│   └── output/                   # Generated benchmark charts & metrics
-│
-├── dashboard/                    # Interactive web dashboard
-│   ├── index.html                # Responsive UI with dark-mode aesthetic
-│   ├── styles.css                # Glassmorphic dashboard styles
-│   ├── app.js                    # Interactive 2D topology & live telemetry
-│   └── run_dashboard.py          # Standalone lightweight local server
-│
-├── docker/                       # Containerized environment
-│   ├── Dockerfile
-│   └── docker-compose.yml
-│
-└── docs/                         # Technical documentation
-    ├── ARCHITECTURE.md           # Protocol stack & mathematical energy model
-    ├── COOJA_STEP_BY_STEP.md     # Visual walkthrough for running in Cooja
-    └── VIVA_EXAM_PREPARATION.md  # Viva voce & academic review Q&A
-```
+### 20 nodes
 
----
+| Measure | Periodic | Adaptive | Change |
+| --- | --- | --- | --- |
+| Reports sent | 4490 (4450 to 4522) | 1045 (1040 to 1052) | -76.7% |
+| Mean hops to the sink | 2.81 (2.42 to 3.11) | 2.78 (2.43 to 3.13) | -1.1% |
+| Radio sending, per node (mJ/min) | 4.29 (3.63 to 4.81) | 1.03 (0.87 to 1.17) | -75.9% |
+| Radio listening, per node (mJ/min) | 3379.5 (3378.7 to 3380.3) | 3382.9 (3382.7 to 3383.0) | +0.1% |
+| Total energy, per node (mJ/min) | 3399.3 (3398.6 to 3399.8) | 3395.7 (3395.5 to 3395.9) | -0.1% |
 
-## Quick Start
+Mean of 5 periodic and 5 adaptive runs, with the lowest and highest in brackets.
 
-### 1. View the Interactive Dashboard
-To view live topology animations, real-time charts, and simulation metrics:
+## How it works
+
+Each sensor takes a reading every 5 seconds.
+
+- **Periodic:** send every reading.
+- **Adaptive:** send only if temperature moved 1 °C, humidity 2.5 points, light 80 lux or CO2 60 ppm since the last report, or after 60 seconds of silence. Dangerous readings are always sent.
+
+Reports travel over several hops to the sink using UDP, IPv6 and RPL routing.
+
+| Setting | Value |
+| --- | --- |
+| Networks | 8 nodes (50 m range) and 20 nodes (45 m range) |
+| Radio loss | 10% of packets on each hop |
+| Runs | 5 random seeds for each network and mode |
+| Measured time | From minute 5 to about minute 25 of each run |
+| Energy | Time in each CPU and radio state (Energest) x Tmote Sky datasheet current at 3 V |
+
+**Limits:** the sensor readings are generated by the firmware (a slow cycle, noise and one fire), not taken from real sensors. The saving in reports depends on how fast those readings change.
+
+## Run it
+
+**On GitHub:** Actions > Simulate > Run workflow. It takes about 15 minutes and saves the logs and results.
+
+**On Linux:** you need Java 21, the MSP430 compiler and Contiki-NG v5.0 with its submodules. `.github/workflows/simulate.yml` shows the exact steps.
 
 ```bash
-# Using Python Launcher on Windows or standard python3 on Linux/macOS
-python dashboard/run_dashboard.py
-```
-Open [http://localhost:8080/dashboard/index.html](http://localhost:8080/dashboard/index.html) in your browser.
-
----
-
-### 2. Run the Benchmark Analytics & Generate SVG Charts
-
-```bash
-# Parse simulation logs and calculate energy consumption
-python analysis/analyze_results.py
-
-# Generate SVG vector charts
-python analysis/generate_charts.py
+export CONTIKI=/path/to/contiki-ng
+./run_simulation.sh 8 adaptive 1     # nodes, mode, seed
+./run_simulation.sh 8 periodic 1
+python3 analysis/analyze_results.py logs/*.log
 ```
 
-Generated charts in `analysis/output/`:
-- `chart1_energy_comparison.svg`: Total Energy per Mote (Adaptive vs. Periodic)
-- `chart2_energy_breakdown.svg`: Energest Subsystem Power (CPU, LPM, TX, RX)
-- `chart3_environmental_telemetry.svg`: Temperature profiles & Wildfire Event
-- `chart4_radio_suppression_pdr.svg`: Reliability (PDR) vs. Radio Suppression
+## Files
 
----
-
-### 3. Run in Cooja Simulator
-
-#### Option A: Cooja Graphical Interface
-1. Launch Cooja in Contiki:
-   ```bash
-   cd contiki-ng/tools/cooja && ant run
-   ```
-2. Open `cooja-simulations/smart_env_monitoring_8nodes.csc`.
-3. Click **Start** to run the simulation.
-
-#### Option B: Headless Execution
-```bash
-bash cooja-simulations/scripts/run_simulation_headless.sh
-```
-
-#### Option C: Docker (Cross-Platform)
-```bash
-docker compose -f docker/docker-compose.yml up
-```
+| Path | Holds |
+| --- | --- |
+| `contiki-ng-app/` | Sensor and sink firmware in C |
+| `cooja-simulations/` | The two network layouts |
+| `run_simulation.sh` | Runs one simulation without a window |
+| `analysis/` | Turns logs into the results above |
+| `results/` | The latest results |

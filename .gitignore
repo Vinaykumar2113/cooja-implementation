@@ -2,3 +2,4 @@ build/
 *.sky
 logs/
 __pycache__/
+.pytest_cache/

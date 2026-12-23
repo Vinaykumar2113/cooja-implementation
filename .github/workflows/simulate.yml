@@ -1,8 +1,6 @@
 name: Simulate
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ["contiki-ng-app/**", "cooja-simulations/**", "analysis/**", "run_simulation.sh", ".github/workflows/simulate.yml"]
 
 jobs:
   simulate:
