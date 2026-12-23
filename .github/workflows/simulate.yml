@@ -1,0 +1,53 @@
+name: Simulate
+on:
+  workflow_dispatch:
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        nodes: [8, 20]
+        mode: [periodic, adaptive]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: contiki-ng/contiki-ng
+          ref: release/v5.0
+          submodules: recursive
+          path: contiki-ng
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Install the MSP430 compiler that Contiki-NG uses
+        run: |
+          curl -fsSL -o msp430.tar.bz2 https://github.com/pjonsson/msp430gcc-binary/releases/download/v1.1/mspgcc-4.7.4-linux-x86_64.tar.bz2
+          echo "d768fd31d9510fbbee7715da3432d6aebd8dd8679ad583a70e90c4cdca276feb  msp430.tar.bz2" | sha256sum --check
+          mkdir "$HOME/msp430" && tar xf msp430.tar.bz2 -C "$HOME/msp430" --strip-components=1
+          echo "$HOME/msp430/bin" >> "$GITHUB_PATH"
+      - name: Run five simulations
+        env:
+          CONTIKI: ${{ github.workspace }}/contiki-ng
+        run: |
+          for seed in 1 2 3 4 5; do
+            ./run_simulation.sh ${{ matrix.nodes }} ${{ matrix.mode }} $seed > run.txt 2>&1 || { tail -n 80 run.txt; exit 1; }
+            grep -c ' RX ' logs/*_seed$seed.log
+          done
+          head -n 40 logs/*seed1.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.nodes }}-${{ matrix.mode }}
+          path: logs
+
+  analyze:
+    needs: simulate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: logs, merge-multiple: true }
+      - run: python3 analysis/analyze_results.py logs/*.log | tee "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: results, path: results }
